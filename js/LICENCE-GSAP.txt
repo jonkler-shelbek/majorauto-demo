@@ -1,0 +1,4 @@
+GSAP 3.15.1 (gsap.min.js) - Copyright 2026, GreenSock. All rights reserved.
+Subject to the terms at https://gsap.com/standard-license
+Standard "no charge" license. Source: https://registry.npmjs.org/gsap/-/gsap-3.15.1.tgz
+SHA-256 gsap.min.js : 3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b
