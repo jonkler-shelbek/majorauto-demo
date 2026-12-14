@@ -77,20 +77,20 @@
         </div>
         <div class="devis-gauche" data-entree>
           <div class="viseur" id="viseur" data-viseur hidden>
-            <figure class="viseur-photo">
-              <img src="images/voiture-banc-1600.jpg" srcset="images/voiture-banc-900.jpg 900w, images/voiture-banc-1600.jpg 1600w" sizes="(min-width: 1080px) 56vw, 100vw" width="1600" height="1067" loading="lazy" alt="Une voiture grise entière, vue de côté sur un banc d’atelier (photo d’illustration), avec un cadre jaune qui montre la photo à prendre.">
-            </figure>
-            <span class="cible cible--ensemble" data-cible="ensemble" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="cible cible--gros-plan" data-cible="gros-plan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="cible cible--cote" data-cible="cote" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <canvas class="viseur-trajet" data-trajet width="960" height="720" aria-hidden="true"></canvas>
+            <img class="viseur-vue" data-vue="ensemble" src="images/devis/ensemble-800.webp" srcset="images/devis/ensemble-800.webp 800w, images/devis/ensemble-1600.webp 1600w" sizes="(min-width: 1080px) 56vw, 100vw" width="1600" height="1200" loading="lazy" alt="Voiture bleue entière, vue de trois quarts avant dans un garage, portière gauche enfoncée (image de synthèse).">
+            <img class="viseur-vue" data-vue="gros-plan" src="images/devis/gros-plan-800.webp" srcset="images/devis/gros-plan-800.webp 800w, images/devis/gros-plan-1600.webp 1600w" sizes="(min-width: 1080px) 56vw, 100vw" width="1600" height="1200" loading="lazy" alt="Gros plan de la portière bleue enfoncée, peinture éraflée jusqu’à l’apprêt (image de synthèse).">
+            <img class="viseur-vue" data-vue="cote" src="images/devis/cote-800.webp" srcset="images/devis/cote-800.webp 800w, images/devis/cote-1600.webp 1600w" sizes="(min-width: 1080px) 56vw, 100vw" width="1600" height="1200" loading="lazy" alt="La même voiture bleue entière, vue de profil, portière enfoncée au milieu (image de synthèse).">
+            <span class="cible" data-cadre aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="obturateur" data-obturateur aria-hidden="true"></span>
           </div>
-          <p class="petit viseur-legende" data-viseur hidden><span data-viseur-texte aria-live="polite"></span> · photo d’illustration</p>
+          <p class="petit viseur-legende" data-viseur hidden><span data-viseur-texte aria-live="polite"></span> · image de synthèse</p>
         </div>
         <div class="devis-droite" data-entree>
           <ul class="consignes" data-consignes>
-            <li class="consigne" data-cible="ensemble"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/></svg>Une vue d’ensemble du véhicule</li>
-            <li class="consigne" data-cible="gros-plan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Un gros plan de la zone abîmée</li>
-            <li class="consigne" data-cible="cote"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M5 16l2.5-5h8l3.5 5"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>Une vue de côté</li>
+            <li class="consigne" data-cible="ensemble"><img class="vignette" src="images/devis/ensemble-vignette.webp" width="192" height="144" loading="lazy" alt="">Une vue d’ensemble du véhicule</li>
+            <li class="consigne" data-cible="gros-plan"><img class="vignette" src="images/devis/gros-plan-vignette.webp" width="192" height="144" loading="lazy" alt="">Un gros plan de la zone abîmée</li>
+            <li class="consigne" data-cible="cote"><img class="vignette" src="images/devis/cote-vignette.webp" width="192" height="144" loading="lazy" alt="">Une vue de côté</li>
           </ul>
           <div class="envoi">
             <p>Ce site n’enregistre pas vos photos&#160;: elles partent depuis votre messagerie.</p>

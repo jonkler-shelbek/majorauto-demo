@@ -1,4 +1,4 @@
-/* Majorauto Premium v0.6 : statut du moment (E05), viseur du devis par photos (E02), mouvement GSAP (E25, E29), compteur de la note.
+/* Majorauto Premium v0.7 : statut du moment (E05), viseur du devis par photos (E02), mouvement GSAP (E25, E29), compteur de la note.
    La page est complète sans ce fichier : il ne fait qu'ajouter. */
 (() => {
   'use strict';
@@ -59,31 +59,136 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) afficherStatut(); });
   setInterval(afficherStatut, 60000);
 
-  /* 2. Le viseur : chaque consigne montre sur la photo le cadrage attendu.
-     Sans script, les consignes restent une liste lisible et le viseur est absent. */
-  const viseur = document.querySelector('[data-viseur]');
+  /* Suites d'images Blender : téléchargées à l'approche seulement, en 640 px sur téléphone,
+     jamais en économie de données ni en mouvement réduit. null si une image manque. */
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function aLApproche(el, charger) {
+    if (!('IntersectionObserver' in window) || !window.gsap || calme.matches || (navigator.connection && navigator.connection.saveData)) return false;
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); charger(); } }, { rootMargin: '900px 0px' });
+    io.observe(el);
+    return true;
+  }
+  async function suite(dossier, total, largeur) {
+    const taille = largeur * Math.min(2, window.devicePixelRatio || 1) > 800 ? 960 : 640;
+    const lot = Array.from({ length: total }, (_, n) => { const im = new Image(); im.src = dossier + 'trajet-' + taille + '/' + String(n).padStart(3, '0') + '.webp'; return im; });
+    try { await Promise.all(lot.map((im) => im.decode())); } catch { return null; }
+    return lot;
+  }
+
+  /* 2. Le viseur : chaque consigne montre la photo à prendre. La caméra voyage d'une photo à l'autre :
+     78 images Blender en boucle (ensemble 0 → gros plan 30 → côté 54 → ensemble 78), parcourues par GSAP.
+     Sans script : la liste et ses vignettes. Mouvement réduit ou images pas encore là : la photo change en fondu. */
+  const viseur = document.querySelector('.viseur');
   const liste = document.querySelector('[data-consignes]');
   if (viseur && liste) {
-    const cibles = [...viseur.querySelectorAll('[data-cible]')];
+    const TOTAL = 78;
+    const ARRET = { ensemble: 0, 'gros-plan': 30, cote: 54 };
+    const vues = [...viseur.querySelectorAll('[data-vue]')];
+    const toile = viseur.querySelector('[data-trajet]');
+    const pinceau = toile.getContext('2d');
+    const tour = { i: 0 };
+    let images = null; // rempli quand tout le trajet est décodé
+    let trajet = null;
+    let actif = null;
+
+    const dessiner = () => {
+      const n = ((Math.round(tour.i) % TOTAL) + TOTAL) % TOTAL;
+      pinceau.drawImage(images[n], 0, 0, toile.width, toile.height);
+    };
+    const voyager = (nom, depart) => {
+      const g = window.gsap;
+      if (depart !== undefined) tour.i = depart;
+      let ecart = (((ARRET[nom] - tour.i) % TOTAL) + TOTAL) % TOTAL; // le chemin le plus court sur la boucle
+      if (ecart > TOTAL / 2) ecart -= TOTAL;
+      dessiner();
+      viseur.classList.add('is-trajet');
+      trajet = g.timeline({ onComplete: () => { tour.i = ARRET[nom]; trajet = null; } })
+        .to(tour, { i: tour.i + ecart, duration: 0.5 + 0.7 * Math.min(1, Math.abs(ecart) / 30), ease: 'power2.inOut', onUpdate: dessiner })
+        .add(() => viseur.classList.remove('is-trajet'))
+        .fromTo('[data-obturateur]', { opacity: 0.55 }, { opacity: 0, duration: 0.22, ease: 'power1.out', immediateRender: false })
+        .fromTo('[data-cadre]', { scale: 1.04 }, { scale: 1, duration: 0.22, ease: 'power3.out', immediateRender: false }, '<');
+    };
+
     const boutons = [...liste.querySelectorAll('li')].map((li) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'consigne';
       b.dataset.cible = li.dataset.cible;
-      b.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-controls', 'viseur');
       while (li.firstChild) b.appendChild(li.firstChild);
+      li.className = '';
       li.appendChild(b);
       return b;
     });
     const choisir = (nom) => {
+      if (nom === actif) return;
+      const premier = actif === null;
+      actif = nom;
       boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cible === nom)));
-      cibles.forEach((c) => c.classList.toggle('is-active', c.dataset.cible === nom));
+      vues.forEach((v) => v.classList.toggle('is-active', v.dataset.vue === nom));
       document.querySelector('[data-viseur-texte]').textContent = boutons.find((b) => b.dataset.cible === nom).textContent.trim();
+      if (trajet) { trajet.kill(); trajet = null; viseur.classList.remove('is-trajet'); window.gsap.set('[data-obturateur]', { opacity: 0 }); window.gsap.set('[data-cadre]', { scale: 1 }); }
+      if (!premier && images && window.gsap && !calme.matches) voyager(nom); else tour.i = ARRET[nom];
     };
     boutons.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.cible)));
     document.querySelectorAll('[data-viseur]').forEach((el) => { el.hidden = false; });
-    choisir(boutons[0].dataset.cible);
+    choisir('ensemble');
+
+    aLApproche(viseur, async () => {
+      const lot = await suite('images/devis/', TOTAL, viseur.clientWidth);
+      if (!lot) return;
+      toile.width = lot[0].naturalWidth; toile.height = lot[0].naturalHeight;
+      images = lot;
+      // Une fois, quand la section est vraiment à l'écran : la caméra finit de se placer, on comprend que ça bouge.
+      const arrivee = new IntersectionObserver((e) => {
+        if (!e.some((x) => x.isIntersecting)) return;
+        arrivee.disconnect();
+        if (actif === 'ensemble' && !trajet && !calme.matches) voyager('ensemble', 64);
+      }, { threshold: 0.6 });
+      arrivee.observe(viseur);
+    });
+  }
+
+  /* 2 bis. Avant, après : 40 images Blender, la tôle se redresse puis la peinture revient.
+     La scène se joue une fois à l'écran, ensuite le curseur la commande (souris, doigt, flèches).
+     Sans script, mouvement réduit ou images absentes : les deux images restent côte à côte. */
+  const avap = document.querySelector('[data-avap]');
+  if (avap) {
+    const FIN = 39;
+    const toile = avap.querySelector('[data-avap-toile]');
+    const scene = toile.parentElement;
+    const curseur = avap.querySelector('[data-avap-curseur]');
+    const regle = curseur.querySelector('input');
+    const pinceau = toile.getContext('2d');
+    let lot = null; // rempli quand les 40 images sont décodées ; d'ici là le curseur passe d'une photo à l'autre
+    const animer = (oui) => { avap.classList.toggle('is-anime', oui); curseur.hidden = !oui; };
+    const montrer = () => {
+      const n = Number(regle.value);
+      if (lot) pinceau.drawImage(lot[n], 0, 0);
+      avap.querySelector('[data-avap-vue="avant"]').classList.toggle('is-active', lot ? n === 0 : n < FIN / 2);
+      avap.querySelector('[data-avap-vue="apres"]').classList.toggle('is-active', lot ? n === FIN : n >= FIN / 2);
+      regle.setAttribute('aria-valuetext', n === 0 ? 'Avant' : n === FIN ? 'Après' : 'Réparation en cours');
+    };
+    let touche = false;
+    let lecture = null;
+    const prendre = () => { touche = true; if (lecture) lecture.kill(); };
+    regle.addEventListener('pointerdown', prendre);
+    regle.addEventListener('input', () => { prendre(); montrer(); });
+    // La mise en page de l'animation est posée tout de suite : rien ne saute quand les images arrivent.
+    const prevu = aLApproche(avap, async () => {
+      lot = await suite('images/avap/', FIN + 1, scene.clientWidth);
+      if (!lot) { animer(false); return; }
+      toile.width = lot[0].naturalWidth; toile.height = lot[0].naturalHeight; toile.hidden = false;
+      montrer();
+      const pas = { n: 0 };
+      const arrivee = new IntersectionObserver((e) => {
+        if (!e.some((x) => x.isIntersecting)) return;
+        arrivee.disconnect();
+        if (!touche) lecture = window.gsap.to(pas, { n: FIN, duration: 2.2, delay: 0.5, ease: 'power1.inOut', onUpdate: () => { regle.value = Math.round(pas.n); montrer(); } });
+      }, { threshold: 0.6 });
+      arrivee.observe(scene);
+    });
+    if (prevu) { regle.value = 0; montrer(); animer(true); }
   }
 
   /* 3. Mouvement (GSAP). Rien n'est caché avant que GSAP ne soit là ; sans lui, la page est déjà complète. */

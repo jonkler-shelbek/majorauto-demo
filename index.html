@@ -109,7 +109,32 @@
       </div>
     </section>
 
-    <section class="champ champ--bleu coupe coupe--inverse" aria-labelledby="titre-avis">
+    <section class="champ champ--nuit coupe coupe--inverse" aria-labelledby="titre-avap">
+      <div class="cadre avap" data-avap>
+        <div class="avap-texte" data-entree>
+          <h2 id="titre-avap">Avant, après</h2>
+          <p class="chapo">Une aile enfoncée, la même aile redressée.</p>
+          <a class="btn btn-ligne" href="carrosserie.html#devis"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Devis par photos</a>
+        </div>
+        <div class="avap-image" data-entree>
+          <div class="avap-scene">
+            <canvas class="avap-toile" data-avap-toile width="960" height="720" aria-hidden="true" hidden></canvas>
+            <figure class="avap-vue" data-avap-vue="avant">
+              <img src="images/avap/avant-800.webp" srcset="images/avap/avant-800.webp 800w, images/avap/avant-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="Voiture grise vue de trois quarts arrière, aile enfoncée et peinture éraflée (image de synthèse).">
+              <figcaption>Avant</figcaption>
+            </figure>
+            <figure class="avap-vue" data-avap-vue="apres">
+              <img src="images/avap/apres-800.webp" srcset="images/avap/apres-800.webp 800w, images/avap/apres-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="La même voiture grise, aile lisse et peinture intacte (image de synthèse).">
+              <figcaption>Après</figcaption>
+            </figure>
+          </div>
+          <label class="avap-curseur" data-avap-curseur hidden><span aria-hidden="true">Avant</span><input type="range" min="0" max="39" step="1" value="0" aria-label="Passer de l’avant à l’après" aria-valuetext="Avant"><span aria-hidden="true">Après</span></label>
+          <p class="petit doux">Illustration de démonstration, pas un travail du garage.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="champ champ--bleu coupe" aria-labelledby="titre-avis">
       <div class="cadre avis">
         <div class="avis-note" data-entree>
           <h2 id="titre-avis">Ce que disent les avis</h2>
@@ -134,7 +159,7 @@
       </div>
     </section>
 
-    <section class="champ champ--nuit coupe faq-bloc-champ" aria-labelledby="titre-faq">
+    <section class="champ champ--nuit coupe coupe--inverse faq-bloc-champ" aria-labelledby="titre-faq">
       <div class="cadre faq-bloc">
         <figure class="faq-photo" data-entree>
           <img src="images/roue-1200.jpg" srcset="images/roue-700.jpg 700w, images/roue-1200.jpg 1200w" sizes="(min-width: 1080px) 38vw, 100vw" width="1200" height="1451" loading="lazy" alt="La roue avant d’une voiture blanche sur une grille d’atelier, le disque de frein visible entre les branches de la jante (photo d’illustration).">
@@ -165,7 +190,7 @@
       </div>
     </section>
 
-    <section class="champ champ--craie coupe coupe--inverse" aria-labelledby="titre-lieu">
+    <section class="champ champ--craie coupe" aria-labelledby="titre-lieu">
       <div class="cadre lieu lieu--vitrine">
         <figure class="lieu-enseigne" data-entree>
           <img src="images/majorauto-enseigne.svg" width="1200" height="300" alt="Le panneau du garage&#160;: bandeau bleu, MAJORAUTO en lettres blanches avec le M et le A en jaune, puis Carrosserie, Atelier, Mécanique.">

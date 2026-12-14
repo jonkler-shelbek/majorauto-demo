@@ -416,23 +416,23 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .devis { display: grid; gap: 40px; }
 .devis-tete { display: grid; gap: 16px; }
 .devis-tete p { max-width: 48ch; }
-.viseur { position: relative; aspect-ratio: 4 / 3; }
-.viseur-photo { position: absolute; inset: 0; overflow: hidden; margin: 0; }
-.viseur-photo img { width: 100%; height: 100%; object-fit: cover; }
-.cible { position: absolute; pointer-events: none; opacity: 0; transition: opacity 220ms ease; }
-.cible i { position: absolute; width: 28px; height: 28px; border: 0 solid var(--jaune); }
+/* Trois photos nettes superposées ; entre deux, le trajet de la caméra (images Blender) se joue dans le canvas */
+.viseur { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--acier); }
+.viseur-trajet, .viseur-vue { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.viseur-vue { opacity: 0; visibility: hidden; filter: blur(8px); transition: opacity 180ms ease, filter 180ms ease, visibility 0s 180ms; }
+.viseur-vue.is-active { opacity: 1; visibility: visible; filter: none; transition: opacity 180ms ease, filter 240ms ease; }
+.viseur.is-trajet .viseur-vue { opacity: 0; transition: none; }
+.cible { position: absolute; inset: 5%; pointer-events: none; }
+.cible i { position: absolute; width: clamp(22px, 3vw, 36px); aspect-ratio: 1; border: 0 solid var(--jaune); }
 .cible i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; }
 .cible i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; }
 .cible i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; }
 .cible i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; }
-.cible.is-active { opacity: 1; }
-.cible--ensemble { left: 3%; top: 10%; width: 94%; height: 70%; }
-.cible--gros-plan { left: 30%; top: 28%; width: 34%; height: 34%; }
-.cible--cote { left: 3%; top: 12%; width: 52%; height: 60%; }
+.obturateur { position: absolute; inset: 0; background: var(--nuit); opacity: 0; pointer-events: none; }
 .viseur-legende { margin-top: 10px; }
 .consignes { display: grid; gap: 10px; }
 .consigne {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 12px 18px;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 18px 8px 8px;
   background: var(--acier); color: var(--craie); border: 0; border-radius: var(--r-plaque);
   font: 600 1.0625rem/1.3 "Hanken Grotesk", system-ui, sans-serif; text-align: left;
 }
@@ -440,7 +440,7 @@ button.consigne { cursor: pointer; transition: background-color 160ms ease, colo
 button.consigne:active { transform: scale(0.98); }
 button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nuit); }
 @media (hover: hover) and (pointer: fine) { button.consigne[aria-pressed="false"]:hover { background: var(--bleu); } }
-.consigne .ico { width: 1.4em; height: 1.4em; }
+.vignette { width: 96px; height: 72px; object-fit: cover; flex: none; }
 .envoi { display: grid; gap: 18px; background: var(--acier); border-radius: var(--r-plaque); padding: clamp(22px, 3vw, 36px); }
 .envoi .adresse-mail { font-size: var(--t-chapo); font-weight: 700; overflow-wrap: anywhere; }
 .envoi-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -449,6 +449,32 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
   .devis { grid-template-columns: 7fr 5fr; gap: 56px; align-items: start; }
   .devis-tete { grid-column: 1 / -1; }
 }
+
+/* Avant, après : deux images côte à côte ; avec script, une seule scène que le curseur fait passer de l'une à l'autre */
+.avap { display: grid; gap: 32px; }
+.avap-texte { display: grid; gap: 18px; justify-items: start; }
+.avap-image { display: grid; gap: 14px; }
+.avap-scene { display: grid; gap: 16px; }
+.avap-vue { margin: 0; }
+.avap-vue img, .avap-toile { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.avap-vue figcaption { margin-top: 8px; font-weight: 600; }
+.is-anime .avap-scene { position: relative; aspect-ratio: 4 / 3; background: var(--acier); }
+.is-anime .avap-toile, .is-anime .avap-vue { position: absolute; inset: 0; }
+.is-anime .avap-vue { opacity: 0; visibility: hidden; }
+.is-anime .avap-vue.is-active { opacity: 1; visibility: visible; }
+.is-anime .avap-vue figcaption { display: none; }
+.avap-curseur { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; font-weight: 600; }
+.avap-curseur input { appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+.avap-curseur input:active { cursor: grabbing; }
+.avap-curseur input::-webkit-slider-runnable-track { height: 4px; background: var(--ardoise); }
+.avap-curseur input::-moz-range-track { height: 4px; background: var(--ardoise); }
+.avap-curseur input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; margin-top: -20px; border: 0; border-radius: var(--r-plaque); background: var(--jaune); transition: background-color 160ms ease; }
+.avap-curseur input::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: var(--r-plaque); background: var(--jaune); transition: background-color 160ms ease; }
+.avap-curseur input:active::-webkit-slider-thumb { background: var(--craie); }
+.avap-curseur input:active::-moz-range-thumb { background: var(--craie); }
+@media (min-width: 760px) { .avap:not(.is-anime) .avap-scene { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1079px) { .avap { gap: 20px; } .avap-image { gap: 8px; } .avap-texte .btn { display: none; } } /* doublon de la barre du pouce */
+@media (min-width: 1080px) { .avap { grid-template-columns: 4fr 8fr; gap: 56px; align-items: center; } }
 
 /* Venir : la semaine dessinée comme un horaire (le texte des horaires reste la source, E04) */
 .semaine-bloc { display: grid; gap: 40px; }
@@ -503,13 +529,13 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 .porte { transition-duration: 300ms; }
 .lien:not(.porte-lien):active, .menu a:active { scale: 0.96; } /* pas .porte-lien : son ::after couvre toute la carte */
 .faq summary:active { scale: 0.98; }
-button.consigne[aria-pressed="true"] .vignette { scale: 1.12; }
+button.consigne[aria-pressed="true"] .vignette { scale: 1.07; }
 [data-note] { display: inline-block; font-weight: inherit; transform-origin: 0 80%; }
 .barre i { transform-origin: 0 50%; }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { scale: 1.04; }
-  button.consigne:hover .vignette { scale: 1.06; }
-  button.consigne[aria-pressed="true"]:hover .vignette { scale: 1.12; }
+  button.consigne:hover .vignette { scale: 1.04; }
+  button.consigne[aria-pressed="true"]:hover .vignette { scale: 1.07; }
   .porte:hover { scale: 1.02; z-index: 1; }
 }
 /* La carte voisine s'efface pendant que l'autre avance */
