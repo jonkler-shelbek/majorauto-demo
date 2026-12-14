@@ -1,4 +1,4 @@
-/* Majorauto Premium v0.7 : statut du moment (E05), viseur du devis par photos (E02), mouvement GSAP (E25, E29), compteur de la note.
+/* Majorauto Premium v0.8 : statut du moment (E05), viseur du devis par photos (E02), mouvement GSAP (E25, E29), compteur de la note.
    La page est complète sans ce fichier : il ne fait qu'ajouter. */
 (() => {
   'use strict';
@@ -46,8 +46,14 @@
       let m = piste.querySelector('.maintenant');
       if (auj && ici.min >= 480 && ici.min <= 1140) {
         if (!m) { m = document.createElement('span'); m.className = 'maintenant'; piste.appendChild(m); }
-        m.style.left = ((ici.min - 480) / 660) * 100 + '%';
+        m.style.left = (Math.min(21, Math.floor((ici.min - 480) / 30)) / 22) * 100 + '%'; // une diode par demi-heure
       } else if (m) m.remove();
+    });
+    // Compte-tours de la journée : l'aiguille sur l'heure ; hors 8 h - 19 h et les jours fermés, elle est au repos, moteur coupé.
+    document.querySelectorAll('[data-cadran-jour]').forEach((el) => {
+      const roule = Boolean(PLAGES[ici.jour]);
+      el.classList.toggle('is-allume', roule);
+      el.style.setProperty('--a', (roule && ici.min >= 480 && ici.min <= 1140 ? ((ici.min - 480) / 660) * 180 : 0) + 'deg');
     });
     document.querySelectorAll('[data-etat]').forEach((el) => {
       el.querySelector('[data-etat-texte]').textContent = s.texte;
@@ -58,6 +64,11 @@
   afficherStatut();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) afficherStatut(); });
   setInterval(afficherStatut, 60000);
+  document.querySelectorAll('[data-cadran-jour]').forEach((el) => {
+    if (!('IntersectionObserver' in window)) { el.classList.add('is-vu'); return; }
+    const vu = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { vu.disconnect(); el.classList.add('is-vu'); } }, { threshold: 0.5 });
+    vu.observe(el);
+  });
 
   /* Suites d'images Blender : téléchargées à l'approche seulement, en 640 px sur téléphone,
      jamais en économie de données ni en mouvement réduit. null si une image manque. */
@@ -161,17 +172,31 @@
     const regle = curseur.querySelector('input');
     const pinceau = toile.getContext('2d');
     let lot = null; // rempli quand les 40 images sont décodées ; d'ici là le curseur passe d'une photo à l'autre
-    const animer = (oui) => { avap.classList.toggle('is-anime', oui); curseur.hidden = !oui; };
+    const relance = avap.querySelector('[data-rejouer]');
+    const animer = (oui) => { avap.classList.toggle('is-anime', oui); curseur.hidden = !oui; relance.hidden = !oui; };
+    // La roue roule sans glisser : angle = distance / rayon primitif (24 px).
+    const rouler = (x) => { avap.style.setProperty('--p', x); avap.style.setProperty('--tour', ((curseur.clientWidth - 56) * x) / 24 + 'rad'); };
     const montrer = () => {
       const n = Number(regle.value);
       if (lot) pinceau.drawImage(lot[n], 0, 0);
       avap.querySelector('[data-avap-vue="avant"]').classList.toggle('is-active', lot ? n === 0 : n < FIN / 2);
       avap.querySelector('[data-avap-vue="apres"]').classList.toggle('is-active', lot ? n === FIN : n >= FIN / 2);
+      rouler(n / FIN);
+      avap.classList.toggle('is-fini', n === FIN);
       regle.setAttribute('aria-valuetext', n === 0 ? 'Avant' : n === FIN ? 'Après' : 'Réparation en cours');
     };
     let touche = false;
     let lecture = null;
     const prendre = () => { touche = true; if (lecture) lecture.kill(); };
+    const jouer = (delay) => {
+      const pas = { n: 0 };
+      if (lecture) lecture.kill();
+      lecture = window.gsap.to(pas, {
+        n: FIN, duration: 2.2, delay, ease: 'power1.inOut',
+        onUpdate: () => { regle.value = Math.round(pas.n); montrer(); rouler(pas.n / FIN); }, // la roue tourne aussi entre deux images
+      });
+    };
+    relance.addEventListener('click', () => { touche = true; regle.value = 0; montrer(); jouer(0.15); });
     regle.addEventListener('pointerdown', prendre);
     regle.addEventListener('input', () => { prendre(); montrer(); });
     // La mise en page de l'animation est posée tout de suite : rien ne saute quand les images arrivent.
@@ -180,11 +205,10 @@
       if (!lot) { animer(false); return; }
       toile.width = lot[0].naturalWidth; toile.height = lot[0].naturalHeight; toile.hidden = false;
       montrer();
-      const pas = { n: 0 };
       const arrivee = new IntersectionObserver((e) => {
         if (!e.some((x) => x.isIntersecting)) return;
         arrivee.disconnect();
-        if (!touche) lecture = window.gsap.to(pas, { n: FIN, duration: 2.2, delay: 0.5, ease: 'power1.inOut', onUpdate: () => { regle.value = Math.round(pas.n); montrer(); } });
+        if (!touche) jouer(0.5);
       }, { threshold: 0.6 });
       arrivee.observe(scene);
     });
@@ -247,7 +271,30 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     groupes.forEach((el) => io.observe(el));
-    return () => { io.disconnect(); nettoyer(); };
+    // Les photos des cartes se découvrent en biais, comme celle du premier écran.
+    const photos = [...document.querySelectorAll('.porte-photo')].filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+    photos.forEach((el) => gsap.set(el, { '--d': '0%' }));
+    const ioPhotos = new IntersectionObserver((entrees) => entrees.forEach((x) => {
+      if (!x.isIntersecting) return;
+      ioPhotos.unobserve(x.target);
+      const photo = x.target.querySelector('.porte-photo');
+      intro.push(gsap.to(photo, { '--d': '130%', duration: 0.6, ease: 'power3.out', clearProps: '--d' }));
+      intro.push(gsap.from(photo.querySelector('img'), { scale: 1.12, duration: 0.6, ease: 'power3.out', clearProps: 'transform' }));
+    }), { rootMargin: '0px 0px -12% 0px' });
+    photos.forEach((el) => ioPhotos.observe(el.parentElement)); // la carte, pas la photo : découpée à zéro, elle ne « croise » plus l'écran
+    // Le rideau du garage se lève une fois ; le clavier qui entre dans la baie le lève aussitôt.
+    const baie = document.querySelector('.vitrine-baie');
+    const lever = (d) => {
+      ioBaie.disconnect();
+      intro.push(gsap.to('[data-rideau]', { y: 22 - baie.offsetHeight, duration: d, ease: 'power2.inOut', overwrite: true, clearProps: 'transform' }));
+    };
+    const ioBaie = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) lever(0.9); }, { threshold: 0.35 });
+    if (baie && baie.getBoundingClientRect().top > window.innerHeight) {
+      gsap.set('[data-rideau]', { y: 0 });
+      baie.addEventListener('focusin', () => lever(0), { once: true });
+      ioBaie.observe(baie);
+    }
+    return () => { io.disconnect(); ioPhotos.disconnect(); ioBaie.disconnect(); gsap.set(photos, { clearProps: '--d' }); if (baie) gsap.set('[data-rideau]', { clearProps: 'transform' }); nettoyer(); };
   });
 
   /* 4. Retours au geste : icône floutée pendant qu'elle change, bas de page qui résiste puis revient. */
@@ -258,19 +305,37 @@
       gsap.fromTo(s.querySelector('.ico'), { filter: 'blur(3px)', opacity: 0.5 }, { filter: 'blur(0px)', opacity: 1, duration: 0.24, ease: 'power2.out', overwrite: true, clearProps: 'filter,opacity' });
     }, ecoute));
 
-    // Molette et pavé tactile seulement : au doigt, les téléphones ont déjà leur propre résistance.
-    const page = document.querySelectorAll('main, .pied');
-    let force = 0;
-    let lacher = 0;
+    // Bouts de page élastiques, à la molette et au pavé tactile (au doigt, le téléphone le fait déjà).
+    // La page suit le geste image par image, de moins en moins ; dès qu'il cesse, elle revient sans dépasser.
+    const MAX = 90;
+    const fixes = document.querySelectorAll('main, .pied');
+    const toutes = document.querySelectorAll('.demo, .tete, main, .pied');
+    let tire = 0; // ce que le geste demande : positif en bas, négatif en haut
+    let pose = 0; // ce qui est affiché
+    let dernier = 0;
+    let actif = false;
+    const suivre = (t, dt) => {
+      const s = Math.min(dt, 50) / 1000;
+      tire *= Math.exp(-s * (performance.now() - dernier < 70 ? 3 : 11));
+      pose += (tire - pose) * (1 - Math.exp(-s * 28));
+      if (Math.abs(pose) < 0.3 && Math.abs(tire) < 0.3) {
+        tire = 0; pose = 0; actif = false;
+        gsap.ticker.remove(suivre); gsap.set(toutes, { clearProps: 'transform' });
+        return;
+      }
+      gsap.set(pose < 0 ? toutes : fixes, { y: -pose });
+    };
     window.addEventListener('wheel', (e) => {
-      const fin = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (!fin || e.ctrlKey || e.deltaY < 4) return;
-      force += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-      // Plus on tire, moins ça vient : 48 px au plus.
-      gsap.to(page, { y: -48 * (1 - Math.exp(-force / 220)), duration: 0.16, ease: 'power2.out', overwrite: true });
-      clearTimeout(lacher);
-      lacher = setTimeout(() => { force = 0; gsap.to(page, { y: 0, duration: 0.6, ease: 'back.out(1.8)', overwrite: true, clearProps: 'transform' }); }, 150);
+      if (e.ctrlKey || !e.deltaY) return;
+      const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      const bas = d > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const haut = d < 0 && window.scrollY <= 0;
+      if (!bas && !haut && !tire) return;
+      dernier = performance.now();
+      if (bas || haut) tire += d * 0.45 * (1 - Math.min(1, Math.abs(tire) / MAX));
+      else tire = Math.sign(tire) * Math.max(0, Math.abs(tire) - Math.abs(d)); // on repart dans l'autre sens
+      if (!actif) { actif = true; gsap.ticker.add(suivre); }
     }, { passive: true, signal: coupe.signal });
-    return () => { coupe.abort(); clearTimeout(lacher); gsap.set(page, { clearProps: 'transform' }); };
+    return () => { coupe.abort(); gsap.ticker.remove(suivre); gsap.set(toutes, { clearProps: 'transform' }); };
   });
 })();

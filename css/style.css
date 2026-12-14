@@ -1,4 +1,4 @@
-/* Majorauto Premium, v0.6-demo. Feuille unique.
+/* Majorauto Premium, v0.8-demo. Feuille unique.
    Palette (E16, six couleurs) et arrondis (deux valeurs) : voir DESIGN/DESIGN.md, section « Couleurs ».
    Idée : la page se lit comme la carrosserie et le tableau de bord d'une voiture à l'atelier.
    Les champs se succèdent coupés en biais (la ligne de caisse) ; la note est un compteur, le statut un voyant. */
@@ -260,7 +260,7 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .portes-tete { display: grid; gap: 14px; max-width: 760px; }
 .portes-grille { display: grid; gap: 56px; margin-top: 44px; }
 .porte { position: relative; display: grid; isolation: isolate; }
-.porte-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--nuit); }
+.porte-photo { --d: 130%; position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--nuit); clip-path: polygon(0 0, var(--d) 0, calc(var(--d) - 30%) 100%, 0 100%); } /* --d : la photo se découvre en biais à l'arrivée */
 .porte-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--ease); }
 /* Le reflet de la rampe d'inspection : une bande claire balaie la tôle en biais (principe de « glare-hover », Magic UI) */
 .porte-photo::after {
@@ -366,6 +366,7 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .lieu-infos { display: grid; gap: 22px; align-content: start; }
 .horaires { display: grid; gap: 4px; }
 .horaires li { font-weight: 500; }
+.lieu--semaine .horaires li { font-size: var(--t-chapo); line-height: 1.4; }
 .adresse { font-size: var(--t-chapo); line-height: 1.35; }
 .adresse a { display: inline-block; padding: 10px 0; transition: color 160ms ease, text-decoration-color 160ms ease; }
 .adresse a:active { color: var(--jaune); }
@@ -383,18 +384,20 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .lieu--semaine .lieu-enseigne { grid-column: 1; grid-row: 1; }
   .lieu--semaine .lieu-infos { grid-column: 1; grid-row: 2; }
   .lieu--semaine .semaine { grid-column: 2; grid-row: 1 / span 2; }
+  .lieu--semaine { grid-template-rows: auto 1fr; }
 }
 
-/* Services : deux services côte à côte, photo et texte au même poids */
+/* Services : les mêmes cartes que l'accueil ; seul le bouton est cliquable */
 .services-tete { display: grid; gap: 14px; max-width: 760px; }
-.services-grille { display: grid; gap: 48px; margin-top: 44px; }
-.service { display: grid; gap: 12px; align-content: start; }
-.service .service-photo { aspect-ratio: 3 / 2; margin-bottom: 10px; }
-.service p { font-size: var(--t-chapo); line-height: 1.45; max-width: 34ch; }
-.service p + h3 { margin-top: 14px; }
-@media (min-width: 760px) {
-  .services-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 3vw, 56px); }
-  .service + .service { margin-top: clamp(48px, 6vw, 112px); }
+.services .portes-grille { margin-top: 44px; }
+.porte-icone { display: grid; place-items: center; width: 52px; height: 52px; background: var(--jaune); color: var(--nuit); border-radius: var(--r-plaque); }
+.porte-icone .ico { width: 28px; height: 28px; }
+.services .porte-plaque h3 { padding-bottom: 12px; border-bottom: 4px solid var(--jaune); justify-self: start; }
+@media (min-width: 900px) {
+  .porte--large { grid-column: 1 / -1; }
+  .porte--large .porte-photo { aspect-ratio: 5 / 2; }
+  .porte--large .porte-plaque { margin-right: 42%; }
+  .portes-grille--trois .porte--b { margin-top: clamp(40px, 5vw, 88px); }
 }
 .service-rang { display: grid; gap: 24px; margin-top: 56px; align-items: center; }
 .service-rang + .service-rang { margin-top: clamp(56px, 6vw, 104px); }
@@ -450,31 +453,103 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
   .devis-tete { grid-column: 1 / -1; }
 }
 
-/* Avant, après : deux images côte à côte ; avec script, une seule scène que le curseur fait passer de l'une à l'autre */
-.avap { display: grid; gap: 32px; }
-.avap-texte { display: grid; gap: 18px; justify-items: start; }
-.avap-image { display: grid; gap: 14px; }
+/* Avant, après : deux images côte à côte ; avec script, une seule scène commandée par un engrenage qui roule sur sa crémaillère.
+   --p va de 0 (avant) à 1 (après) : il place la roue, remplit la crémaillère et allume les deux mots ; --tour est l'angle de la roue. */
+.champ--tole { position: relative; background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23161D3D'%3E%3Cellipse cx='14' cy='14' rx='13' ry='3' transform='rotate(45 14 14)'/%3E%3Cellipse cx='42' cy='42' rx='13' ry='3' transform='rotate(45 42 42)'/%3E%3Cellipse cx='42' cy='14' rx='13' ry='3' transform='rotate(-45 42 14)'/%3E%3Cellipse cx='14' cy='42' rx='13' ry='3' transform='rotate(-45 14 42)'/%3E%3C/g%3E%3C/svg%3E"); } /* tôle larmée */
+.champ--tole::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--biais) + 12px); background: var(--jaune); clip-path: polygon(0 0, 100% var(--biais), 100% 100%, 0 12px); }
+.avap { --p: 0; --tour: 0rad; display: grid; gap: 32px; }
+.avap-texte { display: grid; gap: 20px; justify-items: start; }
+.avap-mots { font-family: "Michroma", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(1.4rem, 6.6vw, 4.75rem); line-height: 1.15; letter-spacing: -0.02em; display: flex; gap: 0.35em; }
+.mot { position: relative; color: var(--acier); -webkit-text-stroke: 1px var(--ardoise); }
+.mot::after { content: attr(data-mot) / ""; position: absolute; inset: 0; color: var(--jaune); -webkit-text-stroke: 0.045em var(--jaune); }
+.is-anime .mot--avant::after { clip-path: inset(-4px 0 -4px calc(var(--p) * 100%)); }
+.is-anime .mot--apres::after { clip-path: inset(-4px calc(100% - var(--p) * 100%) -4px 0); }
+.souligne { text-decoration: underline; text-decoration-color: var(--jaune); text-decoration-thickness: 4px; text-underline-offset: 0.22em; }
+.avap-actions { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: center; }
+.rejouer { position: relative; display: inline-flex; align-items: center; gap: 14px; min-height: 64px; padding: 0; border: 0; background: none; color: var(--craie); font: 700 1.0625rem/1.15 "Hanken Grotesk", system-ui, sans-serif; text-align: left; cursor: pointer; transition: color 160ms ease, scale 180ms var(--ease); }
+.rejouer-roue { position: relative; display: grid; place-items: center; width: 64px; height: 64px; flex: none; }
+.roue { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--jaune); transition: rotate 300ms var(--ease), fill 160ms ease; }
+.rejouer .ico { position: relative; color: var(--nuit); stroke-width: 2.4; width: 26px; height: 26px; }
+.rejouer:active { scale: 0.94; color: var(--jaune); }
+.rejouer:active .roue { fill: var(--craie); }
+@media (hover: hover) and (pointer: fine) { .rejouer:hover { color: var(--jaune); } .rejouer:hover .roue { rotate: 60deg; } }
+.avap-image { display: grid; gap: 14px; min-width: 0; }
 .avap-scene { display: grid; gap: 16px; }
 .avap-vue { margin: 0; }
 .avap-vue img, .avap-toile { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .avap-vue figcaption { margin-top: 8px; font-weight: 600; }
-.is-anime .avap-scene { position: relative; aspect-ratio: 4 / 3; background: var(--acier); }
+.is-anime .avap-scene { position: relative; aspect-ratio: 4 / 3; background: var(--acier); overflow: hidden; }
 .is-anime .avap-toile, .is-anime .avap-vue { position: absolute; inset: 0; }
 .is-anime .avap-vue { opacity: 0; visibility: hidden; }
 .is-anime .avap-vue.is-active { opacity: 1; visibility: visible; }
 .is-anime .avap-vue figcaption { display: none; }
-.avap-curseur { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; font-weight: 600; }
-.avap-curseur input { appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+/* Réparation terminée : un reflet de néon passe sur la carrosserie */
+.is-anime .avap-scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--craie); opacity: 0.3; clip-path: polygon(-40% 0, -22% 0, -52% 100%, -70% 100%); }
+.is-fini .avap-scene::after { clip-path: polygon(150% 0, 168% 0, 138% 100%, 120% 100%); transition: clip-path 600ms ease-out; }
+.avap-curseur { position: relative; height: 67px; container-type: inline-size; }
+.cremaillere { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: var(--ardoise); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.566 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8H1.01L3.52 0H9.05L11.56 8H12.566V16Z'/%3E%3C/svg%3E") 34.283px 0 / 12.566px 16px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.566 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8H1.01L3.52 0H9.05L11.56 8H12.566V16Z'/%3E%3C/svg%3E") 34.283px 0 / 12.566px 16px repeat-x; }
+.cremaillere--faite { background: var(--jaune); clip-path: inset(0 calc((100cqw - 56px) * (1 - var(--p)) + 28px) 0 0); }
+.pignon { position: absolute; left: 0; top: 0; width: 56px; height: 56px; fill: var(--jaune); pointer-events: none; transform: translateX(calc((100cqw - 56px) * var(--p))) rotate(var(--tour)); }
+.avap-curseur input { position: absolute; inset: 0; appearance: none; width: 100%; height: 100%; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
 .avap-curseur input:active { cursor: grabbing; }
-.avap-curseur input::-webkit-slider-runnable-track { height: 4px; background: var(--ardoise); }
-.avap-curseur input::-moz-range-track { height: 4px; background: var(--ardoise); }
-.avap-curseur input::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; margin-top: -20px; border: 0; border-radius: var(--r-plaque); background: var(--jaune); transition: background-color 160ms ease; }
-.avap-curseur input::-moz-range-thumb { width: 44px; height: 44px; border: 0; border-radius: var(--r-plaque); background: var(--jaune); transition: background-color 160ms ease; }
-.avap-curseur input:active::-webkit-slider-thumb { background: var(--craie); }
-.avap-curseur input:active::-moz-range-thumb { background: var(--craie); }
+.avap-curseur:has(input:active) .pignon { fill: var(--craie); }
+@media (hover: hover) and (pointer: fine) { .avap-curseur:hover .pignon { fill: var(--craie); } }
+.avap-curseur input::-webkit-slider-runnable-track { height: 67px; background: none; }
+.avap-curseur input::-moz-range-track { height: 67px; background: none; }
+.avap-curseur input::-webkit-slider-thumb { appearance: none; width: 56px; height: 67px; border: 0; background: none; }
+.avap-curseur input::-moz-range-thumb { width: 56px; height: 67px; border: 0; border-radius: 0; background: none; }
 @media (min-width: 760px) { .avap:not(.is-anime) .avap-scene { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 1079px) { .avap { gap: 20px; } .avap-image { gap: 8px; } .avap-texte .btn { display: none; } } /* doublon de la barre du pouce */
-@media (min-width: 1080px) { .avap { grid-template-columns: 4fr 8fr; gap: 56px; align-items: center; } }
+@media (max-width: 1079px) { /* les mots et la relance sur une ligne ; « Devis » est déjà dans la barre du pouce */
+  .avap { gap: 16px; }
+  .avap-image { gap: 8px; }
+  .avap-texte { grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; justify-items: stretch; }
+  .avap-texte .chapo { grid-column: 1 / -1; grid-row: 2; }
+  .avap-texte .btn { display: none; }
+  .rejouer-roue { width: 52px; height: 52px; }
+  .rejouer { min-height: 52px; }
+  .rejouer-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 1080px) {
+  .avap { grid-template-columns: 4fr 8fr; gap: 56px; align-items: center; }
+  .avap-mots { display: grid; gap: 0; font-size: clamp(3.5rem, 5.4vw, 5rem); }
+  .avap-actions { display: grid; justify-items: start; margin-top: 12px; }
+}
+
+/* Accueil, le lieu : l'enseigne au-dessus de la baie, un rideau métallique qui se lève sur les informations */
+.vitrine-enseigne { width: 100%; aspect-ratio: 1200 / 258; object-fit: cover; object-position: 50% 40%; border-radius: var(--r-plaque) var(--r-plaque) 0 0; }
+.vitrine-baie { position: relative; overflow: hidden; background: var(--nuit); color: var(--craie); color-scheme: dark; border: solid var(--acier); border-width: 0 clamp(8px, 1.4vw, 20px); padding: clamp(44px, 5vw, 76px) clamp(14px, 4vw, 56px) clamp(24px, 4vw, 56px); display: grid; gap: 24px; }
+.vitrine > .petit { margin-top: 12px; }
+.champ--craie .vitrine-baie .petit, .champ--craie .vitrine-baie .etat-note { color: var(--ardoise); }
+.champ--craie .vitrine-baie .etat-texte { color: var(--craie); }
+.champ--craie .vitrine-baie .etat-point { background: var(--ardoise); }
+.champ--craie .vitrine-baie .etat[data-ouvert="oui"] .etat-point { background: var(--jaune); }
+.champ--craie .vitrine-baie :focus-visible { outline-color: var(--jaune); }
+.champ--craie .vitrine-baie .btn-jaune:focus-visible { outline-color: var(--craie); }
+.champ--craie .vitrine-baie .lien { color: var(--craie); text-decoration-color: var(--jaune); }
+.champ--craie .vitrine-baie .lien:active { color: var(--jaune); }
+@media (hover: hover) and (pointer: fine) { .champ--craie .vitrine-baie .lien:hover { color: var(--jaune); } }
+.baie-lieu .btn { padding: 0 1em; }
+.baie-lieu, .baie-tel, .baie-heures { display: grid; gap: 12px; align-content: start; justify-items: start; min-width: 0; }
+/* Le rideau : lames horizontales, barre jaune en bas ; levé par défaut, il ne reste que le rouleau */
+.rideau { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform: translateY(calc(-100% + 22px)); z-index: 3; pointer-events: none; border-bottom: 8px solid var(--jaune); background: repeating-linear-gradient(to top, var(--nuit) 0 2px, var(--ardoise) 2px 4px, var(--bleu) 4px 22px); }
+/* Le numéro sur une plaque d'immatriculation, 78 compris */
+.immat { display: inline-grid; grid-template-columns: auto 1fr auto; align-items: stretch; min-height: 64px; max-width: 100%; background: var(--craie); color: var(--nuit); border: 2px solid var(--craie); border-radius: var(--r-plaque); overflow: hidden; text-decoration: none; transition: scale 180ms var(--ease), background-color 160ms ease, border-color 160ms ease; }
+.immat-bande { display: grid; place-items: center; width: clamp(30px, 3vw, 42px); background: var(--bleu); color: var(--craie); font-weight: 700; font-size: 1.0625rem; }
+.immat-numero { align-self: center; padding: 0 clamp(8px, 1.2vw, 18px); font-weight: 700; font-size: clamp(1.4rem, 1.05rem + 1.35vw, 2.1rem); letter-spacing: 0.03em; white-space: nowrap; }
+.immat:active { scale: 0.95; background: var(--jaune); border-color: var(--jaune); }
+@media (hover: hover) and (pointer: fine) { .immat:hover { scale: 1.03; background: var(--jaune); border-color: var(--jaune); } }
+/* Compte-tours de la journée : de 8 h à 19 h, les heures d'ouverture en zone allumée, l'aiguille sur l'heure qu'il est */
+.cadran--jour { width: 100%; max-width: 460px; }
+.cadran--jour .piste, .cadran--jour .valeur { stroke-width: 14; }
+.cadran--jour .piste { stroke: var(--acier); }
+.cadran--jour .valeur { stroke: var(--ardoise); transition: stroke 200ms ease; }
+.cadran--jour.is-allume .valeur { stroke: var(--jaune); }
+.cadran--jour text { font: 400 12px "Michroma", sans-serif; fill: var(--craie); }
+.cadran--jour .aiguille { transform-origin: 130px 130px; transition: transform 600ms var(--ease); }
+.cadran--jour.is-vu .aiguille { transform: rotate(var(--a, 0deg)); }
+@media (max-width: 759px) { .vitrine .cadran--jour { display: none; } } /* accueil court sur téléphone : le cadran est sur « Venir au garage » */
+@media (min-width: 760px) { .vitrine-baie { grid-template-columns: 1fr 1fr; gap: 40px; } .baie-heures { grid-column: 2; grid-row: 1 / span 2; } }
+@media (min-width: 1080px) { .vitrine-baie { grid-template-columns: 7fr 5fr; gap: 44px 72px; } .baie-lieu, .baie-tel { gap: 18px; } }
 
 /* Venir : la semaine dessinée comme un horaire (le texte des horaires reste la source, E04) */
 .semaine-bloc { display: grid; gap: 40px; }
@@ -487,7 +562,10 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 .jour-ferme { display: block; padding-left: 12px; line-height: 30px; font-size: var(--t-petit); font-weight: 500; }
 .jour.is-aujourdhui .jour-nom { color: var(--craie); }
 .jour.is-aujourdhui .plage { background: var(--jaune); }
-.maintenant { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--craie); }
+.maintenant { position: absolute; top: 0; bottom: 0; width: calc(100% / 22); background: var(--craie); }
+/* Chaque demi-heure est un témoin lumineux, comme les diodes d'un compte-tours */
+.jour-piste:has(.plage) { -webkit-mask: linear-gradient(90deg, var(--nuit) calc(100% - 3px), transparent 0) 0 0 / calc(100% / 22) 100%; mask: linear-gradient(90deg, var(--nuit) calc(100% - 3px), transparent 0) 0 0 / calc(100% / 22) 100%; }
+.semaine .cadran--jour { justify-self: center; margin: 4px 0 18px; }
 .jour--echelle .jour-piste { background: none; height: 24px; }
 .repere { position: absolute; top: 2px; font-size: var(--t-petit); font-weight: 500; white-space: nowrap; }
 .repere--9 { left: 9.09%; }
@@ -547,13 +625,16 @@ button.consigne[aria-pressed="true"] .vignette { scale: 1.07; }
   .faq details[open]::details-content { height: auto; opacity: 1; }
 }
 /* Sous le pied, la même couleur : c'est elle qu'on voit quand le bas de page résiste */
-.pied { box-shadow: 0 64px 0 var(--acier); }
+.pied { box-shadow: 0 100px 0 var(--acier); }
+.demo { box-shadow: 0 -100px 0 var(--acier); }
+/* À la souris et au pavé tactile, notre résistance remplace celle du navigateur ; au doigt, celle du téléphone reste */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { html { overscroll-behavior-y: none; } }
 
 /* Mouvement réduit (E25) : seules restent les couleurs et les opacités, en 150 ms */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 150ms !important; transition-property: color, background-color, opacity !important; animation: none !important; }
   .btn:active, button.consigne:active { transform: none; }
-  .btn, .lien, .porte, .menu a, .faq summary, .vignette { scale: none !important; }
+  .btn, .lien, .porte, .menu a, .faq summary, .vignette, .immat, .rejouer { scale: none !important; }
   .faq details::details-content { transition: none; }
   .porte-photo::after { display: none; }
   .porte:active .porte-photo img, .porte:hover .porte-photo img { transform: none; }

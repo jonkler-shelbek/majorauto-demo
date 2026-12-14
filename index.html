@@ -109,26 +109,29 @@
       </div>
     </section>
 
-    <section class="champ champ--nuit coupe coupe--inverse" aria-labelledby="titre-avap">
+    <section class="champ champ--nuit champ--tole coupe coupe--inverse" aria-labelledby="titre-avap">
       <div class="cadre avap" data-avap>
         <div class="avap-texte" data-entree>
-          <h2 id="titre-avap">Avant, après</h2>
-          <p class="chapo">Une aile enfoncée, la même aile redressée.</p>
-          <a class="btn btn-ligne" href="carrosserie.html#devis"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Devis par photos</a>
+          <h2 class="avap-mots" id="titre-avap"><span class="mot mot--avant" data-mot="Avant">Avant</span> <span class="mot mot--apres" data-mot="Après">Après</span></h2>
+          <p class="chapo">Une aile enfoncée. <strong class="souligne">La même, redressée.</strong></p>
+          <div class="avap-actions">
+            <button class="rejouer" type="button" data-rejouer hidden><span class="rejouer-roue"><svg class="roue" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="M31.40 48.32L30.20 55.31L25.80 55.31L24.60 48.32L20.79 47.30L16.25 52.75L12.44 50.55L14.90 43.90L12.10 41.10L5.45 43.56L3.25 39.75L8.70 35.21L7.68 31.40L0.69 30.20L0.69 25.80L7.68 24.60L8.70 20.79L3.25 16.25L5.45 12.44L12.10 14.90L14.90 12.10L12.44 5.45L16.25 3.25L20.79 8.70L24.60 7.68L25.80 0.69L30.20 0.69L31.40 7.68L35.21 8.70L39.75 3.25L43.56 5.45L41.10 12.10L43.90 14.90L50.55 12.44L52.75 16.25L47.30 20.79L48.32 24.60L55.31 25.80L55.31 30.20L48.32 31.40L47.30 35.21L52.75 39.75L50.55 43.56L43.90 41.10L41.10 43.90L43.56 50.55L39.75 52.75L35.21 47.30Z"/></svg><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17 3v4h-4"/></svg></span><span class="rejouer-texte">Rejouer la réparation</span></button>
+            <a class="btn btn-ligne" href="carrosserie.html#devis"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Devis par photos</a>
+          </div>
         </div>
         <div class="avap-image" data-entree>
           <div class="avap-scene">
             <canvas class="avap-toile" data-avap-toile width="960" height="720" aria-hidden="true" hidden></canvas>
             <figure class="avap-vue" data-avap-vue="avant">
-              <img src="images/avap/avant-800.webp" srcset="images/avap/avant-800.webp 800w, images/avap/avant-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="Voiture grise vue de trois quarts arrière, aile enfoncée et peinture éraflée (image de synthèse).">
+              <img src="images/avap/avant-800.webp" srcset="images/avap/avant-800.webp 800w, images/avap/avant-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="Voiture jaune vue de trois quarts arrière, aile enfoncée et peinture éraflée (image de synthèse).">
               <figcaption>Avant</figcaption>
             </figure>
             <figure class="avap-vue" data-avap-vue="apres">
-              <img src="images/avap/apres-800.webp" srcset="images/avap/apres-800.webp 800w, images/avap/apres-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="La même voiture grise, aile lisse et peinture intacte (image de synthèse).">
+              <img src="images/avap/apres-800.webp" srcset="images/avap/apres-800.webp 800w, images/avap/apres-1600.webp 1600w" sizes="(min-width: 1080px) 64vw, 100vw" width="1600" height="1200" loading="lazy" alt="La même voiture jaune, aile lisse et peinture intacte (image de synthèse).">
               <figcaption>Après</figcaption>
             </figure>
           </div>
-          <label class="avap-curseur" data-avap-curseur hidden><span aria-hidden="true">Avant</span><input type="range" min="0" max="39" step="1" value="0" aria-label="Passer de l’avant à l’après" aria-valuetext="Avant"><span aria-hidden="true">Après</span></label>
+          <div class="avap-curseur" data-avap-curseur hidden><span class="cremaillere" aria-hidden="true"></span><span class="cremaillere cremaillere--faite" aria-hidden="true"></span><svg class="pignon" viewBox="0 0 56 56" aria-hidden="true"><path fill-rule="evenodd" d="M31.40 48.32L30.20 55.31L25.80 55.31L24.60 48.32L20.79 47.30L16.25 52.75L12.44 50.55L14.90 43.90L12.10 41.10L5.45 43.56L3.25 39.75L8.70 35.21L7.68 31.40L0.69 30.20L0.69 25.80L7.68 24.60L8.70 20.79L3.25 16.25L5.45 12.44L12.10 14.90L14.90 12.10L12.44 5.45L16.25 3.25L20.79 8.70L24.60 7.68L25.80 0.69L30.20 0.69L31.40 7.68L35.21 8.70L39.75 3.25L43.56 5.45L41.10 12.10L43.90 14.90L50.55 12.44L52.75 16.25L47.30 20.79L48.32 24.60L55.31 25.80L55.31 30.20L48.32 31.40L47.30 35.21L52.75 39.75L50.55 43.56L43.90 41.10L41.10 43.90L43.56 50.55L39.75 52.75L35.21 47.30ZM24.80 14.60a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM37.54 23.86a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM32.68 38.84a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM16.92 38.84a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM12.06 23.86a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM22.5 28a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z"/></svg><input type="range" min="0" max="39" step="1" value="0" aria-label="Passer de l’avant à l’après" aria-valuetext="Avant"></div>
           <p class="petit doux">Illustration de démonstration, pas un travail du garage.</p>
         </div>
       </div>
@@ -191,29 +194,31 @@
     </section>
 
     <section class="champ champ--craie coupe" aria-labelledby="titre-lieu">
-      <div class="cadre lieu lieu--vitrine">
-        <figure class="lieu-enseigne" data-entree>
-          <img src="images/majorauto-enseigne.svg" width="1200" height="300" alt="Le panneau du garage&#160;: bandeau bleu, MAJORAUTO en lettres blanches avec le M et le A en jaune, puis Carrosserie, Atelier, Mécanique.">
-          <figcaption class="petit">Le panneau <span class="ns">au-dessus</span> de l’atelier, redessiné d’après la photo de la fiche Google.</figcaption>
-        </figure>
-        <div class="lieu-infos" data-entree>
-          <h2 id="titre-lieu">117&#160;boulevard Henri Barbusse</h2>
-          <p class="adresse">78500 Sartrouville. Repérez le panneau bleu <span class="ns">au-dessus</span> de l’atelier.</p>
-          <p class="petit">Pour Sartrouville et les communes voisines&#160;: Houilles, Argenteuil, <span class="ns">Maisons-Laffitte</span>.</p>
-          <p class="adresse"><a href="tel:+33673704385" aria-label="Appeler le garage, 06 73 70 43 85"><span class="ns">06&#160;73&#160;70&#160;43&#160;85</span></a></p>
-        </div>
-        <div class="lieu-infos" data-entree>
-          <p class="etat" data-etat hidden><span class="etat-point" aria-hidden="true"></span><span class="etat-texte" data-etat-texte></span> <span class="etat-note">selon les horaires habituels</span></p>
-          <ul class="horaires">
-            <li>lundi au vendredi&#160;: <span class="ns">9&#160;h&#160;–&#160;12&#160;h&#160;30</span> et <span class="ns">14&#160;h&#160;–&#160;18&#160;h</span></li>
-            <li><span class="ns">samedi et dimanche&#160;: fermé</span></li>
-          </ul>
-          <div class="lieu-actions">
-            <a class="btn btn-nuit" href="https://www.google.com/maps/search/?api=1&amp;query=117%20boulevard%20Henri%20Barbusse%2C%2078500%20Sartrouville" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire dans Google Maps</a>
-            <a class="btn btn-ligne" href="mailto:devis@exemple.invalid?subject=Demande%20de%20devis%20(site)&amp;body=Bonjour%2C%0A%0AMod%C3%A8le%20du%20v%C3%A9hicule%C2%A0%3A%20%0AZone%20ab%C3%AEm%C3%A9e%C2%A0%3A%20%0ANum%C3%A9ro%20pour%20me%20rappeler%C2%A0%3A%20%0A%0AJe%20joins%20trois%20photos%C2%A0%3A%20une%20vue%20d%E2%80%99ensemble%20du%20v%C3%A9hicule%2C%20un%20gros%20plan%20de%20la%20zone%20ab%C3%AEm%C3%A9e%2C%20une%20vue%20de%20c%C3%B4t%C3%A9.%0A"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Écrire au garage</a>
+      <div class="cadre vitrine">
+        <img class="vitrine-enseigne" src="images/majorauto-enseigne.svg" width="1200" height="300" alt="Le panneau du garage&#160;: bandeau bleu, MAJORAUTO en lettres blanches avec le M et le A en jaune, puis Carrosserie, Atelier, Mécanique.">
+        <div class="vitrine-baie">
+          <div class="baie-lieu">
+            <h2 id="titre-lieu">117&#160;boulevard Henri Barbusse</h2>
+            <p class="adresse">78500 Sartrouville, sous le panneau bleu.</p>
+            <p class="petit">Pour Sartrouville et les communes voisines&#160;: Houilles, Argenteuil, <span class="ns">Maisons-Laffitte</span>.</p>
+            <a class="btn btn-jaune" href="https://www.google.com/maps/search/?api=1&amp;query=117%20boulevard%20Henri%20Barbusse%2C%2078500%20Sartrouville" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire dans Google Maps</a>
           </div>
-          <p><a class="lien" href="venir.html">Horaires, accès et questions <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          <div class="baie-tel">
+            <a class="immat" href="tel:+33673704385" aria-label="Appeler le garage, 06 73 70 43 85"><span class="immat-bande"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><span class="immat-numero">06&#160;73&#160;70&#160;43&#160;85</span><span class="immat-bande" aria-hidden="true">78</span></a>
+            <a class="lien" href="mailto:devis@exemple.invalid?subject=Demande%20de%20devis%20(site)&amp;body=Bonjour%2C%0A%0AMod%C3%A8le%20du%20v%C3%A9hicule%C2%A0%3A%20%0AZone%20ab%C3%AEm%C3%A9e%C2%A0%3A%20%0ANum%C3%A9ro%20pour%20me%20rappeler%C2%A0%3A%20%0A%0AJe%20joins%20trois%20photos%C2%A0%3A%20une%20vue%20d%E2%80%99ensemble%20du%20v%C3%A9hicule%2C%20un%20gros%20plan%20de%20la%20zone%20ab%C3%AEm%C3%A9e%2C%20une%20vue%20de%20c%C3%B4t%C3%A9.%0A"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Écrire au garage</a>
+          </div>
+          <div class="baie-heures">
+            <svg class="cadran cadran--jour" data-cadran-jour viewBox="-18 -4 296 148" aria-hidden="true"><path class="piste" d="M30 130A100 100 0 0 1 230 130"/><path class="valeur" pathLength="110" stroke-dasharray="0 10 35 15 40 100" d="M30 130A100 100 0 0 1 230 130"/><line class="grad" x1="40.0" y1="130.0" x2="47.0" y2="130.0"/><line class="grad grad--maj" x1="43.6" y1="104.6" x2="55.2" y2="108.0"/><line class="grad" x1="54.3" y1="81.3" x2="60.2" y2="85.1"/><line class="grad" x1="71.1" y1="62.0" x2="75.6" y2="67.3"/><line class="grad" x1="92.6" y1="48.1" x2="95.5" y2="54.5"/><line class="grad" x1="117.2" y1="40.9" x2="118.2" y2="47.8"/><line class="grad grad--maj" x1="142.8" y1="40.9" x2="141.1" y2="52.8"/><line class="grad" x1="167.4" y1="48.1" x2="164.5" y2="54.5"/><line class="grad" x1="188.9" y1="62.0" x2="184.4" y2="67.3"/><line class="grad" x1="205.7" y1="81.3" x2="199.8" y2="85.1"/><line class="grad grad--maj" x1="216.4" y1="104.6" x2="204.8" y2="108.0"/><line class="grad" x1="220.0" y1="130.0" x2="213.0" y2="130.0"/><text x="23.5" y="102.7" text-anchor="end">9&#160;h</text><text x="98.7" y="25.5" text-anchor="end">12&#160;h&#160;30</text><text x="145.8" y="24.1" text-anchor="start">14&#160;h</text><text x="236.5" y="102.7" text-anchor="start">18&#160;h</text><line class="aiguille" x1="130" y1="130" x2="52" y2="130"/><circle class="moyeu" cx="130" cy="130" r="9"/></svg>
+            <p class="etat" data-etat hidden><span class="etat-point" aria-hidden="true"></span><span class="etat-texte" data-etat-texte></span> <span class="etat-note">selon les horaires habituels</span></p>
+            <ul class="horaires">
+              <li>lundi au vendredi&#160;: <span class="ns">9&#160;h&#160;–&#160;12&#160;h&#160;30</span> et <span class="ns">14&#160;h&#160;–&#160;18&#160;h</span></li>
+              <li><span class="ns">samedi et dimanche&#160;: fermé</span></li>
+            </ul>
+            <a class="lien" href="venir.html">Horaires, accès et questions <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="rideau" data-rideau aria-hidden="true"></div>
         </div>
+        <p class="petit">Le panneau est redessiné d’après la photo de la fiche Google.</p>
       </div>
     </section>
 
