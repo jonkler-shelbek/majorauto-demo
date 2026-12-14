@@ -104,10 +104,19 @@
     // Le titre monte ligne à ligne derrière sa propre ligne de base (28 px au plus), puis la suite.
     intro.push(gsap.from('[data-titre] .ligne-h1 > span', { y: 28, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.09, clearProps: 'transform,opacity' }));
     intro.push(gsap.from('[data-suite]', { y: 16, opacity: 0, duration: 0.4, ease: 'power3.out', stagger: 0.07, delay: 0.16, clearProps: 'transform,opacity' }));
+    // La note monte de 0 à 4,9 (chiffre décoratif, masqué aux lecteurs d'écran ; la phrase à côté ne bouge pas).
+    const compter = (el, duration, delay) => {
+      const v = { n: 0 };
+      const ecrire = () => { el.textContent = v.n.toFixed(1).replace('.', ','); };
+      ecrire();
+      intro.push(gsap.to(v, { n: 4.9, duration, delay, ease: 'power3.out', onUpdate: ecrire }));
+    };
     // Le compteur se lit comme au contact : l'aiguille part de 0 et s'arrête sur 4,9 (560 ms), l'arc jaune la suit.
     const cadran = document.querySelector('[data-cadran]');
     if (cadran) {
       intro.push(gsap.fromTo(cadran.querySelector('.aiguille'), { rotation: -90, svgOrigin: '60 62' }, { rotation: 86.4, svgOrigin: '60 62', duration: 0.56, delay: 0.3, ease: 'power3.out' }));
+      const petite = document.querySelector('.compteur-chiffre [data-note]');
+      if (petite) compter(petite, 0.56, 0.3);
       intro.push(gsap.fromTo(cadran.querySelector('.valeur'), { attr: { 'stroke-dasharray': '0 100' } }, { attr: { 'stroke-dasharray': '98 100' }, duration: 0.56, delay: 0.3, ease: 'power3.out' }));
     }
 
@@ -124,9 +133,39 @@
         if (!x.isIntersecting) return;
         io.unobserve(x.target);
         intro.push(gsap.to(parts(x.target), { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: { amount: 0.21 }, overwrite: true, clearProps: 'opacity,transform' }));
+        const note = x.target.querySelector('.avis-chiffre [data-note]');
+        if (!note) return;
+        // Grande note : elle arrive de loin, nette à la fin, pendant que les barres se remplissent.
+        compter(note, 1.3, 0.1);
+        intro.push(gsap.from(note, { scale: 0.7, filter: 'blur(14px)', duration: 0.9, delay: 0.1, ease: 'back.out(1.6)', clearProps: 'transform,filter' }));
+        intro.push(gsap.from(x.target.querySelectorAll('.barre i'), { scaleX: 0, duration: 0.7, delay: 0.35, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' }));
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     groupes.forEach((el) => io.observe(el));
     return () => { io.disconnect(); nettoyer(); };
+  });
+
+  /* 4. Retours au geste : icône floutée pendant qu'elle change, bas de page qui résiste puis revient. */
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const coupe = new AbortController();
+    const ecoute = { signal: coupe.signal };
+    document.querySelectorAll('.faq summary').forEach((s) => s.addEventListener('click', () => {
+      gsap.fromTo(s.querySelector('.ico'), { filter: 'blur(3px)', opacity: 0.5 }, { filter: 'blur(0px)', opacity: 1, duration: 0.24, ease: 'power2.out', overwrite: true, clearProps: 'filter,opacity' });
+    }, ecoute));
+
+    // Molette et pavé tactile seulement : au doigt, les téléphones ont déjà leur propre résistance.
+    const page = document.querySelectorAll('main, .pied');
+    let force = 0;
+    let lacher = 0;
+    window.addEventListener('wheel', (e) => {
+      const fin = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (!fin || e.ctrlKey || e.deltaY < 4) return;
+      force += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      // Plus on tire, moins ça vient : 48 px au plus.
+      gsap.to(page, { y: -48 * (1 - Math.exp(-force / 220)), duration: 0.16, ease: 'power2.out', overwrite: true });
+      clearTimeout(lacher);
+      lacher = setTimeout(() => { force = 0; gsap.to(page, { y: 0, duration: 0.6, ease: 'back.out(1.8)', overwrite: true, clearProps: 'transform' }); }, 150);
+    }, { passive: true, signal: coupe.signal });
+    return () => { coupe.abort(); clearTimeout(lacher); gsap.set(page, { clearProps: 'transform' }); };
   });
 })();

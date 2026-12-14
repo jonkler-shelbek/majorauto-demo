@@ -84,7 +84,7 @@ h3 { font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem); line-height: 1.08; let
   text-decoration: none; text-align: center; border: 2px solid transparent;
   transition: transform 140ms var(--ease), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-.btn:active { transform: scale(0.97); }
+.btn:active { transform: scale(0.94); }
 .btn-jaune { background: var(--jaune); color: var(--nuit); }
 .btn-jaune:focus-visible { outline-color: var(--craie); }
 .btn-ligne { color: var(--craie); border-color: var(--craie); }
@@ -279,7 +279,7 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .porte-actions .porte-lien { position: static; }
 .porte-lien::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .porte-actions { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 4px; }
-.porte-actions .lien { color: var(--craie); text-decoration-color: var(--jaune); }
+.porte-actions .lien, .champ--craie .porte-actions .lien:is(:hover, :active) { color: var(--craie); text-decoration-color: var(--jaune); }
 /* E23 : sur la plaque bleue (focus-within), l'anneau passe en craie (9:1) */
 .porte-plaque .btn:focus-visible, .porte-plaque .lien:focus-visible { outline-color: var(--craie); }
 .porte-actions .btn { position: relative; z-index: 3; white-space: nowrap; }
@@ -497,10 +497,38 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 .pied-bas a { padding: 11px 0; margin: -11px 0; }
 @media (min-width: 760px) { .pied-grille { grid-template-columns: 1.3fr 1fr 1fr; gap: 48px; } }
 
+/* Petits gestes : ce qu'on survole grandit un peu, ce qu'on presse s'enfonce, ce qui change grandit ou passe par un flou.
+   « scale » et non « transform » : GSAP garde transform pour les entrées, les deux ne se gênent pas. */
+.btn, .lien, .porte, .menu a, .faq summary, .consigne .vignette { transition-property: scale, transform, color, background-color, border-color, text-decoration-color, filter; transition-duration: 180ms; transition-timing-function: var(--ease); }
+.porte { transition-duration: 300ms; }
+.lien:not(.porte-lien):active, .menu a:active { scale: 0.96; } /* pas .porte-lien : son ::after couvre toute la carte */
+.faq summary:active { scale: 0.98; }
+button.consigne[aria-pressed="true"] .vignette { scale: 1.12; }
+[data-note] { display: inline-block; font-weight: inherit; transform-origin: 0 80%; }
+.barre i { transform-origin: 0 50%; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { scale: 1.04; }
+  button.consigne:hover .vignette { scale: 1.06; }
+  button.consigne[aria-pressed="true"]:hover .vignette { scale: 1.12; }
+  .porte:hover { scale: 1.02; z-index: 1; }
+}
+/* La carte voisine s'efface pendant que l'autre avance */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) { .portes-grille:has(.porte:hover) .porte:not(:hover) { filter: grayscale(0.7) brightness(0.72); scale: 0.99; } }
+/* La réponse se déplie au lieu d'apparaître d'un coup (navigateurs récents ; ailleurs elle s'ouvre normalement) */
+@supports (interpolate-size: allow-keywords) {
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; opacity: 0; overflow: clip; transition: height 280ms var(--ease), opacity 200ms ease, content-visibility 280ms allow-discrete; }
+  .faq details[open]::details-content { height: auto; opacity: 1; }
+}
+/* Sous le pied, la même couleur : c'est elle qu'on voit quand le bas de page résiste */
+.pied { box-shadow: 0 64px 0 var(--acier); }
+
 /* Mouvement réduit (E25) : seules restent les couleurs et les opacités, en 150 ms */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 150ms !important; transition-property: color, background-color, opacity !important; animation: none !important; }
   .btn:active, button.consigne:active { transform: none; }
+  .btn, .lien, .porte, .menu a, .faq summary, .vignette { scale: none !important; }
+  .faq details::details-content { transition: none; }
   .porte-photo::after { display: none; }
   .porte:active .porte-photo img, .porte:hover .porte-photo img { transform: none; }
 }
