@@ -175,10 +175,22 @@
     const relance = avap.querySelector('[data-rejouer]');
     const animer = (oui) => { avap.classList.toggle('is-anime', oui); curseur.hidden = !oui; relance.hidden = !oui; };
     // La roue roule sans glisser : angle = distance / rayon primitif (24 px).
-    const rouler = (x) => { avap.style.setProperty('--p', x); avap.style.setProperty('--tour', ((curseur.clientWidth - 56) * x) / 24 + 'rad'); };
+    // Écrit transform et clip-path sur les deux pièces seulement : une variable posée sur .avap faisait recalculer toute la section à chaque image.
+    const mots = avap.querySelector('.avap-mots');
+    const pignon = curseur.querySelector('.pignon');
+    const faite = curseur.querySelector('.cremaillere--faite');
+    let course = 0; // largeur utile, lue une fois (pas de mise en page forcée à chaque image)
+    let dessinee = -1;
+    window.addEventListener('resize', () => { course = 0; }, { passive: true });
+    const rouler = (x) => {
+      if (!course) course = Math.max(0, curseur.clientWidth - 56);
+      mots.style.setProperty('--p', x);
+      pignon.style.transform = 'translateX(' + course * x + 'px) rotate(' + (course * x) / 24 + 'rad)';
+      faite.style.clipPath = 'inset(0 ' + (course * (1 - x) + 28) + 'px 0 0)';
+    };
     const montrer = () => {
       const n = Number(regle.value);
-      if (lot) pinceau.drawImage(lot[n], 0, 0);
+      if (lot && n !== dessinee) { pinceau.drawImage(lot[n], 0, 0); dessinee = n; } // on ne redessine que si l'image change
       avap.querySelector('[data-avap-vue="avant"]').classList.toggle('is-active', lot ? n === 0 : n < FIN / 2);
       avap.querySelector('[data-avap-vue="apres"]').classList.toggle('is-active', lot ? n === FIN : n >= FIN / 2);
       rouler(n / FIN);
@@ -271,30 +283,27 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     groupes.forEach((el) => io.observe(el));
-    // Les photos des cartes se découvrent en biais, comme celle du premier écran.
-    const photos = [...document.querySelectorAll('.porte-photo')].filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
-    photos.forEach((el) => gsap.set(el, { '--d': '0%' }));
+    // Les photos des cartes se découvrent en biais : un volet glisse (transform, en transition CSS), le script ne fait que poser une classe.
+    const cartes = [...document.querySelectorAll('.porte-photo')].map((el) => el.parentElement).filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.92);
+    cartes.forEach((el) => el.classList.add('a-voir'));
     const ioPhotos = new IntersectionObserver((entrees) => entrees.forEach((x) => {
       if (!x.isIntersecting) return;
       ioPhotos.unobserve(x.target);
-      const photo = x.target.querySelector('.porte-photo');
-      intro.push(gsap.to(photo, { '--d': '130%', duration: 0.6, ease: 'power3.out', clearProps: '--d' }));
-      intro.push(gsap.from(photo.querySelector('img'), { scale: 1.12, duration: 0.6, ease: 'power3.out', clearProps: 'transform' }));
+      x.target.classList.replace('a-voir', 'vient');
+      setTimeout(() => x.target.classList.remove('vient'), 700);
     }), { rootMargin: '0px 0px -12% 0px' });
-    photos.forEach((el) => ioPhotos.observe(el.parentElement)); // la carte, pas la photo : découpée à zéro, elle ne « croise » plus l'écran
-    // Le rideau du garage se lève une fois ; le clavier qui entre dans la baie le lève aussitôt.
+    cartes.forEach((el) => ioPhotos.observe(el));
+    // Le rideau du garage se lève une fois (transition CSS) ; le clavier qui entre dans la baie le lève aussitôt.
     const baie = document.querySelector('.vitrine-baie');
-    const lever = (d) => {
-      ioBaie.disconnect();
-      intro.push(gsap.to('[data-rideau]', { y: 22 - baie.offsetHeight, duration: d, ease: 'power2.inOut', overwrite: true, clearProps: 'transform' }));
-    };
-    const ioBaie = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) lever(0.9); }, { threshold: 0.35 });
+    const rideau = document.querySelector('[data-rideau]');
+    const lever = (instant) => { ioBaie.disconnect(); if (instant) rideau.style.transition = 'none'; rideau.classList.remove('is-baisse'); };
+    const ioBaie = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) lever(false); }, { threshold: 0.35 });
     if (baie && baie.getBoundingClientRect().top > window.innerHeight) {
-      gsap.set('[data-rideau]', { y: 0 });
-      baie.addEventListener('focusin', () => lever(0), { once: true });
+      rideau.classList.add('is-baisse');
+      baie.addEventListener('focusin', () => lever(true), { once: true });
       ioBaie.observe(baie);
     }
-    return () => { io.disconnect(); ioPhotos.disconnect(); ioBaie.disconnect(); gsap.set(photos, { clearProps: '--d' }); if (baie) gsap.set('[data-rideau]', { clearProps: 'transform' }); nettoyer(); };
+    return () => { io.disconnect(); ioPhotos.disconnect(); ioBaie.disconnect(); cartes.forEach((el) => el.classList.remove('a-voir', 'vient')); if (rideau) { rideau.classList.remove('is-baisse'); rideau.style.transition = ''; } nettoyer(); };
   });
 
   /* 4. Retours au geste : icône floutée pendant qu'elle change, bas de page qui résiste puis revient. */

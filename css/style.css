@@ -260,7 +260,12 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .portes-tete { display: grid; gap: 14px; max-width: 760px; }
 .portes-grille { display: grid; gap: 56px; margin-top: 44px; }
 .porte { position: relative; display: grid; isolation: isolate; }
-.porte-photo { --d: 130%; position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--nuit); clip-path: polygon(0 0, var(--d) 0, calc(var(--d) - 30%) 100%, 0 100%); } /* --d : la photo se découvre en biais à l'arrivée */
+.porte-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--nuit); }
+/* À l'arrivée, un volet biais glisse et découvre la photo ; transform seulement, le téléphone l'anime sans repeindre */
+.porte-photo::before { content: ""; position: absolute; z-index: 1; inset: 0 -60% 0 -30%; background: var(--nuit); transform: translateX(100%) skewX(-17deg); pointer-events: none; transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.a-voir .porte-photo::before { transform: skewX(-17deg); transition: none; }
+.a-voir .porte-photo img { transform: scale(1.12); transition: none; }
+.vient .porte-photo img { transition-duration: 600ms; }
 .porte-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--ease); }
 /* Le reflet de la rampe d'inspection : une bande claire balaie la tôle en biais (principe de « glare-hover », Magic UI) */
 .porte-photo::after {
@@ -455,9 +460,12 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 
 /* Avant, après : deux images côte à côte ; avec script, une seule scène commandée par un engrenage qui roule sur sa crémaillère.
    --p va de 0 (avant) à 1 (après) : il place la roue, remplit la crémaillère et allume les deux mots ; --tour est l'angle de la roue. */
-.champ--tole { position: relative; background: var(--nuit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23161D3D'%3E%3Cellipse cx='14' cy='14' rx='13' ry='3' transform='rotate(45 14 14)'/%3E%3Cellipse cx='42' cy='42' rx='13' ry='3' transform='rotate(45 42 42)'/%3E%3Cellipse cx='42' cy='14' rx='13' ry='3' transform='rotate(-45 42 14)'/%3E%3Cellipse cx='14' cy='42' rx='13' ry='3' transform='rotate(-45 14 42)'/%3E%3C/g%3E%3C/svg%3E"); } /* tôle larmée */
-.champ--tole::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--biais) + 12px); background: var(--jaune); clip-path: polygon(0 0, 100% var(--biais), 100% 100%, 0 12px); }
-.avap { --p: 0; --tour: 0rad; display: grid; gap: 32px; }
+/* tôle larmée, sur sa propre couche : peinte une fois, pas à chaque image de l'animation */
+.champ--tole { position: relative; background: var(--nuit); }
+.champ--tole::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23161D3D'%3E%3Cellipse cx='14' cy='14' rx='13' ry='3' transform='rotate(45 14 14)'/%3E%3Cellipse cx='42' cy='42' rx='13' ry='3' transform='rotate(45 42 42)'/%3E%3Cellipse cx='42' cy='14' rx='13' ry='3' transform='rotate(-45 42 14)'/%3E%3Cellipse cx='14' cy='42' rx='13' ry='3' transform='rotate(-45 14 42)'/%3E%3C/g%3E%3C/svg%3E"); will-change: transform; pointer-events: none; }
+.champ--tole > * { position: relative; z-index: 1; }
+.champ--tole::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--biais) + 12px); background: var(--jaune); clip-path: polygon(0 0, 100% var(--biais), 100% 100%, 0 12px); }
+.avap { --p: 0; display: grid; gap: 32px; }
 .avap-texte { display: grid; gap: 20px; justify-items: start; }
 .avap-mots { font-family: "Michroma", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(1.4rem, 6.6vw, 4.75rem); line-height: 1.15; letter-spacing: -0.02em; display: flex; gap: 0.35em; }
 .mot { position: relative; color: var(--acier); -webkit-text-stroke: 1px var(--ardoise); }
@@ -488,8 +496,8 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 .is-fini .avap-scene::after { clip-path: polygon(150% 0, 168% 0, 138% 100%, 120% 100%); transition: clip-path 600ms ease-out; }
 .avap-curseur { position: relative; height: 67px; container-type: inline-size; }
 .cremaillere { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: var(--ardoise); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.566 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8H1.01L3.52 0H9.05L11.56 8H12.566V16Z'/%3E%3C/svg%3E") 34.283px 0 / 12.566px 16px repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12.566 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8H1.01L3.52 0H9.05L11.56 8H12.566V16Z'/%3E%3C/svg%3E") 34.283px 0 / 12.566px 16px repeat-x; }
-.cremaillere--faite { background: var(--jaune); clip-path: inset(0 calc((100cqw - 56px) * (1 - var(--p)) + 28px) 0 0); }
-.pignon { position: absolute; left: 0; top: 0; width: 56px; height: 56px; fill: var(--jaune); pointer-events: none; transform: translateX(calc((100cqw - 56px) * var(--p))) rotate(var(--tour)); }
+.cremaillere--faite { background: var(--jaune); clip-path: inset(0 calc(100% - 28px) 0 0); } /* le script pose la découpe */
+.pignon { position: absolute; left: 0; top: 0; width: 56px; height: 56px; fill: var(--jaune); pointer-events: none; } /* le script pose transform */
 .avap-curseur input { position: absolute; inset: 0; appearance: none; width: 100%; height: 100%; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
 .avap-curseur input:active { cursor: grabbing; }
 .avap-curseur:has(input:active) .pignon { fill: var(--craie); }
@@ -531,7 +539,8 @@ button.consigne[aria-pressed="true"] { background: var(--jaune); color: var(--nu
 .baie-lieu .btn { padding: 0 1em; }
 .baie-lieu, .baie-tel, .baie-heures { display: grid; gap: 12px; align-content: start; justify-items: start; min-width: 0; }
 /* Le rideau : lames horizontales, barre jaune en bas ; levé par défaut, il ne reste que le rouleau */
-.rideau { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform: translateY(calc(-100% + 22px)); z-index: 3; pointer-events: none; border-bottom: 8px solid var(--jaune); background: repeating-linear-gradient(to top, var(--nuit) 0 2px, var(--ardoise) 2px 4px, var(--bleu) 4px 22px); }
+.rideau { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform: translateY(calc(-100% + 22px)); z-index: 3; pointer-events: none; transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1); border-bottom: 8px solid var(--jaune); background: repeating-linear-gradient(to top, var(--nuit) 0 2px, var(--ardoise) 2px 4px, var(--bleu) 4px 22px); }
+.rideau.is-baisse { transform: none; transition: none; }
 /* Le numéro sur une plaque d'immatriculation, 78 compris */
 .immat { display: inline-grid; grid-template-columns: auto 1fr auto; align-items: stretch; min-height: 64px; max-width: 100%; background: var(--craie); color: var(--nuit); border: 2px solid var(--craie); border-radius: var(--r-plaque); overflow: hidden; text-decoration: none; transition: scale 180ms var(--ease), background-color 160ms ease, border-color 160ms ease; }
 .immat-bande { display: grid; place-items: center; width: clamp(30px, 3vw, 42px); background: var(--bleu); color: var(--craie); font-weight: 700; font-size: 1.0625rem; }
